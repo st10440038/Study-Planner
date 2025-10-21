@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyFlow — Settings</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="dark-mode.css">
+<style>
+
+/* Feedback form dark mode */
+body.dark-mode input.form-control,
+body.dark-mode textarea.form-control {
+  background: #222;      /* dark background */
+  color: #eee;           /* light text */
+  border: 1px solid #555; /* subtle border */
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+  color: #bbb;           /* lighter placeholder for contrast */
+}
+
+
+:root{
+  --brand-purple: #b388eb;
+  --brand-deep: #6a4c93;
+  --soft-bg-start: #f9e7fe;
+  --soft-bg-end: #e0f0ff;
+  --card-bg: #fff;
+  --text-muted: #666;
+}
+body{
+  font-family: 'Poppins', sans-serif;
+  margin:0;
+  min-height:100vh;
+  background: linear-gradient(135deg, var(--soft-bg-start), var(--soft-bg-end));
+  padding-bottom: 60px;
+  scroll-behavior: smooth;
+}
+
+header{
+  position: sticky;
+  top:0;
+  width:100%;
+  z-index:1000;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 20px;
+  background: var(--card-bg);
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.brand-logo{
+  background:var(--brand-purple);
+  color:white;
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold;
+  margin-right:10px;
+}
+
+nav a{
+  text-decoration:none;
+  color:var(--brand-deep);
+  margin-right:10px;
+  font-weight:500;
+}
+nav a.active{
+  color:var(--brand-purple);
+  text-decoration:underline;
+}
+
+.main-container{
+  max-width:1100px;
+  margin:20px auto;
+  display:flex;
+  flex-wrap:wrap;
+  gap:20px;
+}
+
+.card.custom{
+  padding:25px;
+  border-radius:20px;
+  box-shadow:0 4px 15px rgba(0,0,0,0.08);
+  background: var(--card-bg);
+  flex:1 1 45%;
+}
+
+
+.muted{
+  color: var(--text-muted);
+}
+
+.small-muted{
+  color: #888;
+  font-size: 0.9rem;
+}
+
+h5{
+  font-size: 1.3rem;
+  margin-bottom:15px;
+}
+
+p, ul, ol{
+  margin-bottom:15px;
+  line-height: 1.6;
+}
+
+ul li{
+  margin-bottom: 8px;
+}
+
+button.btn-primary{
+  background:#8a6ed1;
+  color:white;
+  border:none;
+  transition: transform 0.2s, background 0.2s;
+}
+button.btn-primary:hover{
+  transform: scale(1.03);
+  background:#6a4c93;
+}
+
+.help-section{
+  cursor:pointer;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 0;
+  font-weight:500;
+  border-bottom: 1px solid #ddd;
+}
+.help-section:hover{
+  color: var(--brand-purple);
+}
+.help-content{
+  display:none;
+  padding-left:15px;
+  margin-bottom:20px;
+}
+.help-content p, .help-content ul{
+  margin-bottom: 12px;
+  text-indent: 5px;
+}
+.help-content ul li{
+  margin-bottom: 6px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="d-flex align-items-center">
+    <div class="brand-logo">SF</div>
+    <h4 class="mb-0">StudyFlow</h4>
+  </div>
+  <nav>
+    <a href="index.html">Dashboard</a>
+    <a href="planner.html">Planner</a>
+    <a href="calendar.html">Calendar</a>
+    <a href="pomodoro.html">Timer</a>
+    <a href="progress.html">Progress</a>
+    <a href="streak.html">Streak</a>
+    <a href="about.html">About Us</a>
+    <a href="settings.html" class="active">Settings</a>
+    <button class="btn btn-sm dark-toggle">🌙</button>
+  </nav>
+</header>
+
+<div class="main-container">
+
+  <!-- Preferences -->
+  <div class="card custom">
+    <h5>Preferences</h5>
+    <p class="muted">Adjust display and accessibility options (temporary — not saved).</p>
+    <div class="d-flex gap-2 mt-3 flex-wrap">
+      <button class="btn btn-outline-secondary">Increase Font</button>
+      <button class="btn btn-outline-secondary">Decrease Font</button>
+      <button class="btn btn-outline-secondary">Reset</button>
+      <button class="btn btn-outline-secondary">Toggle Contrast</button>
+    </div>
+  </div>
+
+  <!-- Languages -->
+  <div class="card custom">
+    <h5>Languages</h5>
+    <p class="muted">Choose your preferred language.</p>
+    <div class="d-flex gap-2">
+      <select class="form-select" id="languageSelect">
+        <option>English</option>
+        <option>IsiZulu</option>
+        <option>IsiXhosa</option>
+        <option>Afrikaans</option>
+        <option>Sotho</option>
+        <option>Tswana</option>
+      </select>
+      <button class="btn btn-primary" id="saveLanguage">Save</button>
+    </div>
+    <small class="small-muted" id="languageMsg"></small>
+  </div>
+
+  <!-- Help -->
+  <div class="card custom">
+    <h5>Help</h5>
+
+    <div class="help-section" data-target="dashboardHelp">📊 Dashboard overview <span>▼</span></div>
+    <div id="dashboardHelp" class="help-content">
+      <p class="muted">The Dashboard shows today's tasks, current streak, weekly study hours, and the next upcoming task. Below, weekly progress chart is on the left, Study Tip of the Day on the right.</p>
+    </div>
+
+    <div class="help-section" data-target="plannerHelp">📝 Planner <span>▼</span></div>
+    <div id="plannerHelp" class="help-content">
+      <p class="muted">Add tasks quickly by typing the subject and pressing Enter or clicking Add. Organize tasks into checklists to improve focus.</p>
+    </div>
+
+    <div class="help-section" data-target="pomodoroHelp">⏱ Pomodoro <span>▼</span></div>
+    <div id="pomodoroHelp" class="help-content">
+      <p class="muted">Focus using the Pomodoro timer. Completed sessions increase streaks and weekly progress.</p>
+    </div>
+
+    <div class="help-section" data-target="progressHelp">📈 Progress <span>▼</span></div>
+    <div id="progressHelp" class="help-content">
+      <p class="muted">Visual charts show study habits. Weekly chart shows hours per day; progress bars animate for clarity.</p>
+    </div>
+
+    <div class="help-section" data-target="tipsHelp">💡 Study Tips <span>▼</span></div>
+    <div id="tipsHelp" class="help-content">
+      <p class="muted">Daily tips appear on the dashboard with short explanations to improve focus and study effectiveness.</p>
+    </div>
+
+    <div class="help-section" data-target="customHelp">⚙️ Customization & Feedback <span>▼</span></div>
+    <div id="customHelp" class="help-content">
+      <ul class="muted">
+        <li>Edit or delete tasks with undo support.</li>
+        <li>Switch dark/light mode.</li>
+        <li>Adjust font size and contrast under Preferences.</li>
+        <li>Change language preferences.</li>
+        <li>Send feedback directly from this page.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Feedback -->
+  <div class="card custom">
+    <h5>Feedback</h5>
+    <p class="muted">Help us improve StudyFlow! Your feedback will be displayed here temporarily (no server required).</p>
+    <form class="d-flex flex-column gap-3" id="feedbackForm">
+      <input class="form-control" placeholder="Name" required>
+      <input class="form-control" placeholder="Email" type="email" required>
+      <input class="form-control" placeholder="What do you like most?" required>
+      <textarea class="form-control" rows="3" placeholder="Any suggestions?"></textarea>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="submit" class="btn btn-primary">Send Feedback</button>
+        <button type="reset" class="btn btn-outline-secondary">Clear</button>
+      </div>
+    </form>
+  </div>
+
+</div>
+
+<footer class="text-center muted mt-4 mb-4">© 2025 StudyFlow</footer>
+
+<script src="dark-mode.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', ()=>{
+  // Dark mode toggle
+  document.querySelector('.dark-toggle').addEventListener('click', ()=>{
+    document.body.classList.toggle('dark-mode');
+  });
+
+  // Help collapsible sections
+  document.querySelectorAll('.help-section').forEach(section=>{
+    section.addEventListener('click', ()=>{
+      const target = document.getElementById(section.dataset.target);
+      if(target.style.display==='block'){
+        target.style.display='none';
+        section.querySelector('span').textContent='▼';
+      } else {
+        target.style.display='block';
+        section.querySelector('span').textContent='▲';
+      }
+    });
+  });
+
+  // Feedback form
+  const fbForm = document.getElementById('feedbackForm');
+  fbForm.addEventListener('submit', e=>{
+    e.preventDefault();
+    alert('Thank you for your feedback! 😊 Your input helps improve StudyFlow.');
+    fbForm.reset();
+  });
+
+  // Save language
+  document.getElementById('saveLanguage').addEventListener('click', ()=>{
+    const lang = document.getElementById('languageSelect').value;
+    localStorage.setItem('preferredLanguage', lang);
+    const msg = document.getElementById('languageMsg');
+    msg.textContent = `Language saved: ${lang}`;
+    setTimeout(()=>{ msg.textContent=''; }, 3000);
+  });
+});
+</script>
+
+</body>
+</html>

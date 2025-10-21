@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudyFlow — Streak</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="dark-mode.css">
+<style>
+:root{
+  --brand-purple: #b388eb;
+  --brand-deep: #6a4c93;
+  --soft-bg-start: #f9e7fe;
+  --soft-bg-end: #e0f0ff;
+}
+body{
+  font-family: 'Poppins', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--soft-bg-start), var(--soft-bg-end));
+  padding-bottom: 60px;
+}
+
+.btn-primary {
+  background-color: #ff8e38;
+  border: none;
+  font-weight: bold;
+  color: #4a2f00;
+}
+.btn-primary:hover { background-color: #ffa65c; }
+
+header{
+  position: sticky; top:0; width:100%; z-index:1000;
+  background:#fff; padding:10px 20px; display:flex; justify-content:space-between; align-items:center;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.brand-logo{ background:var(--brand-purple); color:white; width:40px; height:40px; border-radius:50%; display:flex; justify-content:center; align-items:center; font-weight:bold; margin-right:10px; }
+
+nav a{ text-decoration:none; color:var(--brand-deep); margin-right:10px; font-weight:500; }
+nav a.active{ color:var(--brand-purple); text-decoration:underline; }
+
+.main-container{ max-width:950px; margin:20px auto; display:flex; flex-direction:column; gap:25px; }
+.card{ padding:25px; border-radius:25px; box-shadow:0 6px 25px rgba(0,0,0,0.1); background:#fff; }
+
+#page-loader{ position:fixed; inset:0; display:flex; justify-content:center; align-items:center; background:white; z-index:2000; }
+.spinner{ border:6px solid #f3f3f3; border-top:6px solid var(--brand-purple); border-radius:50%; width:50px; height:50px; animation:spin 1s linear infinite; }
+@keyframes spin{100%{transform:rotate(360deg);}}
+
+.streak-count{ font-size:2.5rem; font-weight:bold; }
+.streak-msg{ margin-top:10px; font-size:1.1rem; color:var(--brand-deep); }
+
+.leaderboard-item{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:15px 10px; margin-bottom:10px;
+  border-radius:15px;
+  background:linear-gradient(120deg,#ffe6f0,#e6f0ff);
+  font-size:1.15rem;
+  transition: transform 0.2s;
+}
+.leaderboard-item:hover{ transform:scale(1.02); }
+.leaderboard-progress{
+  display:flex; align-items:center; gap:10px;
+}
+.progress-bar-bg{
+  width:150px; height:15px; border-radius:10px; overflow:hidden; background:#eee;
+}
+.progress-bar-fill{
+  height:100%; width:0%; border-radius:10px; transition: width 1.2s ease-out;
+}
+
+
+/* Leaderboard Dark Mode */
+body.dark-mode .leaderboard-item {
+  background: linear-gradient(to right, #1a1a1a, #2a2a2a); /* dark card background */
+  color: #fff; /* white text for readability */
+  box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}
+
+body.dark-mode .progress-bar-bg {
+  background: #333; /* darker bar background */
+}
+
+body.dark-mode .progress-bar-fill {
+  transition: width 1.2s ease-out;
+  /* Keep bright gradients so flames and bars pop */
+}
+
+body.dark-mode .streak-msg,
+body.dark-mode .streak-count {
+  color: #fff; /* ensure streak text is visible */
+}
+
+.leaderboard-item:hover {
+  transform: scale(1.05);
+  background: linear-gradient(135deg, #ffe6f0, #c1e0ff); /* slightly brighter on hover */
+}
+body.dark-mode .leaderboard-item:hover {
+  background: linear-gradient(135deg, #1a2a4f, #20355f);
+}
+
+
+</style>
+</head>
+<body>
+<div id="page-loader"><div class="spinner"></div></div>
+
+<header>
+  <div class="d-flex align-items-center">
+    <div class="brand-logo">SF</div>
+    <h4 class="mb-0">StudyFlow</h4>
+  </div>
+  <nav>
+    <a href="index.html">Dashboard</a>
+    <a href="planner.html">Planner</a>
+    <a href="calendar.html">Calendar</a>
+    <a href="pomodoro.html">Timer</a>
+    <a href="progress.html">Progress</a>
+    <a href="streak.html" class="active">Streak</a>
+    <a href="about.html">About Us</a>
+    <a href="settings.html">Settings</a>
+    <button class="btn btn-sm dark-toggle">🌙</button>
+  </nav>
+</header>
+
+<div class="main-container">
+  <div class="card text-center">
+    <h5>Current Study Streak</h5>
+    <div class="streak-count">🔥 <span id="streakCount">5</span></div>
+    <div id="streakMsg" class="streak-msg">Keep going! You're on fire! 🔥</div>
+    <button id="markComplete" class="btn btn-primary mt-3">Mark Today Complete</button>
+  </div>
+
+  <div class="card">
+    <h5>Leaderboard</h5>
+    <ul id="leaderboard" class="list-unstyled">
+      <li class="leaderboard-item">
+        <span>🥇 Rose</span>
+        <div class="leaderboard-progress">
+          <span>🔥🔥🔥</span>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="background:linear-gradient(to right,#FFD700,#FFEA00);"></div>
+          </div>
+        </div>
+      </li>
+      <li class="leaderboard-item">
+        <span>🥈 Thabo</span>
+        <div class="leaderboard-progress">
+          <span>🔥🔥</span>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="background:linear-gradient(to right,#C0C0C0,#E0E0E0);"></div>
+          </div>
+        </div>
+      </li>
+      <li class="leaderboard-item">
+        <span>🥉 Mbali</span>
+        <div class="leaderboard-progress">
+          <span>🔥</span>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="background:linear-gradient(to right,#CD7F32,#E6B89C);"></div>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h5>Badges</h5>
+    <p>Earn badges for milestones:</p>
+    <ul>
+      <li>+3 days: Small Flame 🔥</li>
+      <li>+7 days: Big Flame 🔥🔥</li>
+      <li>+14 days: Inferno 🔥🔥🔥</li>
+    </ul>
+  </div>
+</div>
+
+<script src="dark-mode.js"></script>
+<script>
+
+// Wait until the DOM is fully loaded
+document.addEventListener('DOMContentLoaded', () => {
+  const darkToggle = document.querySelector('.dark-toggle');
+
+  // Toggle dark mode
+  darkToggle.addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+
+    // Optional: persist mode in localStorage
+    if(document.body.classList.contains('dark-mode')) {
+      localStorage.setItem('darkMode', 'enabled');
+    } else {
+      localStorage.setItem('darkMode', 'disabled');
+    }
+  });
+
+  // Load dark mode preference
+  if(localStorage.getItem('darkMode') === 'enabled') {
+    document.body.classList.add('dark-mode');
+  }
+});
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  const loader = document.getElementById('page-loader');
+  setTimeout(()=>{ loader.style.opacity='0'; setTimeout(()=>loader.style.display='none',500);},1200);
+
+  // Dark mode
+  if(localStorage.getItem('darkMode')==='true') document.body.classList.add('dark-mode');
+
+  // Animate leaderboard bars
+  const fills = document.querySelectorAll('.progress-bar-fill');
+  fills.forEach((bar, i)=>{
+    const width = [100, 67, 33][i]; // example widths matching flames
+    setTimeout(()=>{ bar.style.width = width + '%'; }, 200*(i+1));
+  });
+});
+
+document.querySelector('.dark-toggle').addEventListener('click',()=>{
+  document.body.classList.toggle('dark-mode');
+  localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+});
+
+// Streak logic
+let streak = parseInt(localStorage.getItem('streak')||'5');
+const streakCountEl = document.getElementById('streakCount');
+const streakMsgEl = document.getElementById('streakMsg');
+
+function updateStreakMsg(){
+  if(streak>=14) streakMsgEl.textContent = "You're unstoppable! 🔥🔥🔥";
+  else if(streak>=7) streakMsgEl.textContent = "Amazing streak! 🔥🔥";
+  else streakMsgEl.textContent = "Keep going! You're on fire! 🔥";
+  streakCountEl.textContent = streak;
+}
+
+updateStreakMsg();
+
+document.getElementById('markComplete').addEventListener('click',()=>{
+  streak++;
+  localStorage.setItem('streak',streak);
+  updateStreakMsg();
+});
+</script>
+</body>
+</html>

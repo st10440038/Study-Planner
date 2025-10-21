@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>StudyFlow | Daily Planner</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="dark-mode.css">
+<style>
+
+/* General dark mode */
+body.dark-mode {
+  background: linear-gradient(135deg, #1a2a6c, #0f3057, #000);
+  color: #eee;
+  transition: background 0.3s, color 0.3s;
+}
+
+
+/* Header & navbar */
+body.dark-mode header {
+  background: #111;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(255,255,255,0.05);
+}
+
+body.dark-mode nav a {
+  color: #eee !important;
+}
+body.dark-mode nav a.active {
+  color: #b388eb !important;
+  text-decoration: underline;
+}
+body.dark-mode .brand-logo {
+  background: #444;
+  color: #fff;
+}
+
+/* Planner container */
+body.dark-mode .planner-container {
+  background: #000000bd;
+  color: #eee;
+  box-shadow: 0 4px 15px rgba(255,255,255,0.05);
+}
+
+/* Task items */
+body.dark-mode .task-item {
+  background: #22223b;
+  border-left-color: #b388eb;
+  color: #eee;
+}
+body.dark-mode .task-item.completed {
+  background: #2a2a3c;
+  color: #999;
+}
+
+/* Subtask items */
+body.dark-mode .subtask-item {
+  background: #2a2a3c;
+  color: #eee;
+}
+body.dark-mode .subtask-item.completed {
+  background: #1c1c28;
+  color: #aaa;
+}
+
+/* Task meta text */
+body.dark-mode .task-meta small {
+  color: #ccc;
+}
+
+/* Buttons */
+body.dark-mode .btn-primary {
+  background-color: #6a4c93;
+  color: #fff;
+}
+body.dark-mode .btn-primary:hover {
+  background-color: #9c5fe0;
+}
+
+body.dark-mode .btn-secondary {
+  background-color: #444;
+  color: #fff;
+}
+body.dark-mode .btn-secondary:hover {
+  background-color: #666;
+  color: #fff;
+}
+
+body.dark-mode .btn-success {
+  background-color: #28a745;
+  color: #fff;
+}
+body.dark-mode .btn-success:hover {
+  background-color: #3fd166;
+}
+
+body.dark-mode .btn-outline-danger {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
+}
+body.dark-mode .btn-outline-danger:hover {
+  background-color: #ff6b6b;
+  color: #fff;
+}
+
+/* Inputs & textboxes */
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+  background: #2a2a3c;
+  color: #eee;
+  border: 1px solid #555;
+  transition: all 0.3s;
+}
+
+body.dark-mode input::placeholder {
+  color: #aaa;
+}
+
+/* Subtask form */
+body.dark-mode .subtask-form input {
+  background: #2a2a3c;
+  color: #eee;
+  border: 1px solid #555;
+}
+
+/* No tasks added yet text */
+body.dark-mode #taskList h5.text-center.text-muted {
+  color: #ffffff !important; /* white for better visibility */
+}
+
+/* Completed tasks in dark mode */
+body.dark-mode .task-item.completed,
+body.dark-mode .subtask-item.completed {
+  background: #3e2a5f; /* deep purple background */
+  color: #d0baff;       /* lighter purple text */
+  opacity: 1;           /* make fully visible */
+  text-decoration: line-through;
+}
+
+/* Optional: change the checkbox accent to purple */
+body.dark-mode input[type="checkbox"]:checked {
+  accent-color: #b388eb;
+}
+
+/* Save modal text in dark mode */
+body.dark-mode div[style*="position:fixed"] p,
+body.dark-mode div[style*="position:fixed"] button {
+  color: #000 !important; /* black text for readability */
+}
+
+
+
+:root{
+  --brand-purple:#b388eb;
+  --brand-deep:#6a4c93;
+  --soft-bg-start:#f9e7fe;
+  --soft-bg-end:#e0f0ff;
+  --subtask-blue:#e9f4ff;
+  --green:#28a745;
+  --red:#dc3545;
+}
+body{
+  background: linear-gradient(135deg,var(--soft-bg-start),var(--soft-bg-end));
+  min-height:100vh;
+  font-family:'Poppins',system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+  margin:0;
+  padding-bottom:60px;
+}
+header{
+  position:sticky; top:0; width:100%; background:#fff; padding:10px 20px;
+  display:flex; justify-content:space-between; align-items:center;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1); z-index:1000; border-radius:0;
+}
+nav a{text-decoration:none; color:var(--brand-deep); margin-right:12px; font-weight:500;}
+nav a.active{color:var(--brand-purple); text-decoration:underline;}
+.brand-logo{
+  background:var(--brand-purple); color:white; width:40px; height:40px;
+  border-radius:50%; display:flex; justify-content:center; align-items:center; font-weight:bold; margin-right:10px;
+}
+.dark-toggle{background:#e0f0ff; border:none; border-radius:8px;}
+.planner-container{
+  max-width:900px; margin:20px auto 80px; background:white; border-radius:20px;
+  box-shadow:0 4px 15px rgba(0,0,0,0.08); padding:28px;
+}
+h2{text-align:center; color:var(--brand-deep); margin-bottom:22px; font-weight:600;}
+.task-item{
+  background:#f8f9ff; border-radius:12px; padding:14px 16px; margin-bottom:14px;
+  border-left:5px solid var(--brand-purple); transition:transform .12s ease;
+}
+.task-item:active{transform:translateY(1px);}
+.task-item.completed{background:#e9ffe9; opacity:0.9; text-decoration:line-through;}
+.task-header{display:flex; justify-content:space-between; align-items:center; gap:12px;}
+.task-left{display:flex; gap:10px; align-items:center;}
+.task-left strong{color:var(--brand-deep);}
+.task-meta small{color:#666;}
+.task-actions{display:flex; align-items:center; gap:8px;}
+.dropdown-btn{
+  background:none; border:none; color:var(--brand-deep); font-weight:700; font-size:18px;
+  transform:rotate(0deg); transition:transform .18s ease; display:flex; align-items:center; justify-content:center;
+  width:28px; height:28px; padding:0; line-height:0; cursor:pointer;
+}
+.dropdown-btn.open{transform:rotate(90deg);}
+.subtasks-wrap{
+  overflow:hidden; max-height:0; transition:max-height .28s ease,padding .18s ease;
+  padding:0 6px; margin-top:10px;
+}
+.subtasks-wrap.open{max-height:800px; padding:10px 6px;}
+.subtask-item{
+  background:var(--subtask-blue); border-radius:8px; padding:8px 10px; margin-bottom:8px;
+  display:flex; justify-content:space-between; align-items:center; gap:10px; transition:all .2s ease;
+}
+.subtask-item.completed{opacity:0.85; text-decoration:line-through;}
+.subtask-form{display:flex; gap:8px; align-items:center; margin-top:8px;}
+.subtask-form input[type="text"]{flex:1;}
+.btn-primary{background-color:var(--brand-purple); border:none;}
+.btn-primary:hover{background-color:#9c5fe0;}
+.btn-secondary{background-color:#ffb6c1; border:none; color:#222; font-weight:bold;}
+.btn-secondary:hover{background-color:#ff9aa2; color:#222; font-weight:bold;}
+@media(max-width:576px){.task-header{flex-direction:column; align-items:flex-start; gap:10px;} nav a{display:none;}}
+</style>
+</head>
+<body>
+<header>
+<div class="d-flex align-items-center" style="gap:10px;">
+<div class="brand-logo">SF</div>
+<h4 class="mb-0">StudyFlow</h4>
+</div>
+<nav>
+<a href="index.html">Dashboard</a>
+<a href="planner.html" class="active">Planner</a>
+<a href="calendar.html">Calendar</a>
+<a href="pomodoro.html">Timer</a>
+<a href="progress.html">Progress</a>
+<a href="streak.html">Streak</a>
+<a href="about.html">About Us</a>
+<a href="settings.html">Settings</a>
+<button class="btn btn-sm dark-toggle">🌙</button>
+</nav>
+</header>
+
+<main class="planner-container" role="main">
+<h2>🌸 StudyFlow Daily Planner</h2>
+
+<form id="taskForm" class="mb-4" autocomplete="off">
+<div class="row g-3">
+<div class="col-md-4">
+<label class="form-label">Subject</label>
+<input id="subject" class="form-control" type="text" placeholder="e.g. Mathematics" required>
+</div>
+<div class="col-md-5">
+<label class="form-label">Task</label>
+<input id="task" class="form-control" type="text" placeholder="e.g. Revise chapter 3" required>
+</div>
+<div class="col-md-3">
+<label class="form-label">Deadline</label>
+<input id="deadline" class="form-control" type="date" required>
+</div>
+</div>
+<div class="mt-4 text-center">
+<button class="btn btn-primary px-4" type="submit">Add Task</button>
+<button class="btn btn-secondary px-4" type="button" onclick="goBack()">Go Back</button>
+</div>
+</form>
+
+<div id="taskList">
+<h5 class="text-center text-muted">No tasks added yet ✨</h5>
+</div>
+
+<div class="text-center mt-4">
+<button class="btn btn-success px-5" id="saveBtn">Save</button>
+</div>
+</main>
+
+<script src="dark-mode.js"></script>
+<script>
+const taskForm=document.getElementById('taskForm');
+const taskListEl=document.getElementById('taskList');
+const saveBtn=document.getElementById('saveBtn');
+
+let dragSrcIndex=null;
+
+let tasks=(JSON.parse(localStorage.getItem('tasks'))||[]).map(task=>({
+  ...task,
+  completed:!!task.completed,
+  subtasks:(task.subtasks||[]).map(st=>({...st,completed:!!st.completed}))
+}));
+
+function formatDate(yyyyMmDd){ if(!yyyyMmDd) return''; const d=new Date(yyyyMmDd+'T00:00:00'); if(isNaN(d)) return yyyyMmDd; return d.toLocaleDateString(); }
+
+function saveSubtasksForPomodoro(){
+  const subtasks=[];
+  tasks.forEach(task=>task.subtasks?.forEach(st=>subtasks.push({subject:task.subject,task:task.name,subtask:st.name,done:st.completed})));
+  localStorage.setItem('plannerSubtasks',JSON.stringify(subtasks));
+}
+
+function renderTasks(){
+  taskListEl.innerHTML = '';
+  if(!tasks.length){
+    taskListEl.innerHTML = '<h5 class="text-center text-muted">No tasks added yet ✨</h5>';
+    saveSubtasksForPomodoro();
+    return;
+  }
+
+  tasks.forEach((task, tIndex) => {
+    const taskItem = document.createElement('div');
+    taskItem.className = 'task-item' + (task.completed ? ' completed' : '');
+    taskItem.setAttribute('data-index', tIndex);
+    taskItem.setAttribute('draggable', 'true');
+
+    // DRAG & DROP for main tasks
+    taskItem.addEventListener('dragstart', e => { dragSrcIndex = tIndex; e.currentTarget.style.opacity = '0.5'; });
+    taskItem.addEventListener('dragend', e => { e.currentTarget.style.opacity = ''; });
+    taskItem.addEventListener('dragover', e => { e.preventDefault(); });
+    taskItem.addEventListener('drop', e => {
+      const tgtIndex = Number(e.currentTarget.dataset.index);
+      if(dragSrcIndex === null || dragSrcIndex === tgtIndex) return;
+      const temp = tasks[dragSrcIndex];
+      tasks.splice(dragSrcIndex, 1);
+      tasks.splice(tgtIndex, 0, temp);
+      saveSubtasksForPomodoro();
+      renderTasks();
+    });
+
+    // TASK HEADER
+    const header = document.createElement('div'); header.className = 'task-header';
+    const left = document.createElement('div'); left.className = 'task-left';
+    const arrowBtn = document.createElement('button'); arrowBtn.className = 'dropdown-btn'; arrowBtn.innerHTML = '▶'; arrowBtn.type = 'button';
+
+    const meta = document.createElement('div');
+    meta.innerHTML = `<strong>${escapeHtml(task.subject)}</strong>: ${escapeHtml(task.name)}<br>
+                      <div class="task-meta"><small>Deadline: ${formatDate(task.deadline)}</small></div>`;
+    left.appendChild(arrowBtn); left.appendChild(meta);
+
+    const actions = document.createElement('div'); actions.className = 'task-actions';
+    const taskCheckbox = document.createElement('input'); taskCheckbox.type = 'checkbox'; taskCheckbox.checked = task.completed;
+    const delBtn = document.createElement('button'); delBtn.className = 'btn btn-sm btn-outline-danger'; delBtn.type = 'button'; delBtn.innerText = '🗑';
+    actions.appendChild(taskCheckbox); actions.appendChild(delBtn);
+    header.appendChild(left); header.appendChild(actions);
+    taskItem.appendChild(header);
+
+    // SUBTASKS
+    const subtasksWrap = document.createElement('div'); subtasksWrap.className = 'subtasks-wrap'; subtasksWrap.id = `subtasks-${tIndex}`;
+    const subtaskList = document.createElement('div'); subtaskList.className = 'subtask-list';
+
+    if(task.subtasks && task.subtasks.length){
+      task.subtasks.forEach((st, sIndex) => {
+        const stItem = document.createElement('div');
+        stItem.className = 'subtask-item' + (st.completed ? ' completed' : '');
+        stItem.dataset.index = sIndex; stItem.dataset.task = tIndex;
+        stItem.setAttribute('draggable','true');
+        stItem.innerHTML = `<span>${escapeHtml(st.name)}</span>`;
+
+        const stActions = document.createElement('div');
+        const stCheck = document.createElement('input'); stCheck.type = 'checkbox'; stCheck.checked = st.completed;
+        const stDel = document.createElement('button'); stDel.className = 'btn btn-sm btn-outline-danger ms-2'; stDel.type = 'button'; stDel.innerText = '🗑';
+        stActions.appendChild(stCheck); stActions.appendChild(stDel); stItem.appendChild(stActions);
+
+        stCheck.addEventListener('change',()=>{ task.subtasks[sIndex].completed=stCheck.checked; saveSubtasksForPomodoro(); renderTasks(); });
+        stDel.addEventListener('click',()=>{ task.subtasks.splice(sIndex,1); saveSubtasksForPomodoro(); renderTasks(); });
+
+        // DRAG & DROP for subtasks
+        stItem.addEventListener('dragstart', e => { dragSrcIndex = sIndex; e.currentTarget.style.opacity = '0.5'; });
+        stItem.addEventListener('dragend', e => { e.currentTarget.style.opacity = ''; });
+        stItem.addEventListener('dragover', e => { e.preventDefault(); });
+        stItem.addEventListener('drop', e => {
+          const tgtIndex = Number(e.currentTarget.dataset.index);
+          if(dragSrcIndex === null || dragSrcIndex === tgtIndex) return;
+          const temp = task.subtasks[dragSrcIndex];
+          task.subtasks.splice(dragSrcIndex, 1);
+          task.subtasks.splice(tgtIndex, 0, temp);
+          saveSubtasksForPomodoro();
+          renderTasks();
+        });
+
+        subtaskList.appendChild(stItem);
+      });
+    } else { const p=document.createElement('p'); p.className='text-muted small ms-2'; p.innerText='No subtasks yet'; subtaskList.appendChild(p); }
+    subtasksWrap.appendChild(subtaskList);
+
+    const subtaskForm = document.createElement('form'); subtaskForm.className='subtask-form';
+    subtaskForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const val=subtaskForm.querySelector('input').value.trim();
+      if(!val) return;
+      task.subtasks = task.subtasks || [];
+      task.subtasks.push({name: val, completed:false});
+      subtaskForm.querySelector('input').value='';
+      saveSubtasksForPomodoro(); renderTasks();
+    });
+    const subtaskInput = document.createElement('input'); subtaskInput.type='text'; subtaskInput.className='form-control'; subtaskInput.placeholder='Add subtask...';
+    const subtaskAddBtn = document.createElement('button'); subtaskAddBtn.type='submit'; subtaskAddBtn.className='btn btn-primary'; subtaskAddBtn.innerText='Add';
+    subtaskForm.appendChild(subtaskInput); subtaskForm.appendChild(subtaskAddBtn); subtasksWrap.appendChild(subtaskForm);
+
+    const focusBtn = document.createElement('button'); focusBtn.className='btn btn-secondary mt-2'; focusBtn.innerText='Go to Timer ⏱';
+    focusBtn.addEventListener('click',()=>{ window.location.href='pomodoro.html'; });
+    subtasksWrap.appendChild(focusBtn);
+
+    taskItem.appendChild(subtasksWrap);
+
+    arrowBtn.addEventListener('click',()=> {
+      document.querySelectorAll('.subtasks-wrap').forEach((wrap,i)=>{ if(i!==tIndex) wrap.classList.remove('open'); });
+      document.querySelectorAll('.dropdown-btn').forEach((btn,i)=>{ if(i!==tIndex) btn.classList.remove('open'); });
+      subtasksWrap.classList.toggle('open'); arrowBtn.classList.toggle('open');
+    });
+
+    taskCheckbox.addEventListener('change', ()=> { tasks[tIndex].completed = taskCheckbox.checked; saveSubtasksForPomodoro(); renderTasks(); });
+    delBtn.addEventListener('click', ()=> { if(confirm('Delete this task?')) { tasks.splice(tIndex,1); saveSubtasksForPomodoro(); renderTasks(); } });
+
+    taskListEl.appendChild(taskItem);
+  });
+}
+renderTasks();
+
+taskForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const subject=document.getElementById('subject').value.trim();
+  const name=document.getElementById('task').value.trim();
+  const deadline=document.getElementById('deadline').value;
+  if(!name) return;
+  tasks.push({subject,name,deadline,completed:false,subtasks:[]});
+  taskForm.reset();
+  renderTasks();
+});
+
+saveBtn.addEventListener('click',()=>{
+  localStorage.setItem('tasks',JSON.stringify(tasks));
+  const modal=document.createElement('div');
+  modal.innerHTML=`
+    <div style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);display:flex;justify-content:center;align-items:center;z-index:10000;">
+      <div style="background:white;padding:20px;border-radius:12px;text-align:center;max-width:300px;">
+        <p>Tasks saved successfully! 🌟<br>Go back to dashboard?</p>
+        <div style="margin-top:12px;">
+          <button id="yesBtn" style="background:var(--green);color:white;border:none;padding:6px 16px;margin-right:6px;border-radius:6px;">Yes</button>
+          <button id="noBtn" style="background:var(--red);color:white;border:none;padding:6px 16px;border-radius:6px;">No</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  document.getElementById('yesBtn').addEventListener('click',()=>{ window.location.href='index.html'; });
+  document.getElementById('noBtn').addEventListener('click',()=>{ document.body.removeChild(modal); });
+});
+
+function goBack(){ window.history.back(); }
+function escapeHtml(str){ return str.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+</script>
+</body>
+</html>

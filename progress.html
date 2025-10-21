@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>StudyFlow — Progress</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="dark-mode.css">
+<style>
+:root{
+  --brand-purple: #b388eb;
+  --brand-deep: #6a4c93;
+  --soft-bg-start: #f9e7fe;
+  --soft-bg-end: #e0f0ff;
+}
+body{
+  background: linear-gradient(135deg, var(--soft-bg-start), var(--soft-bg-end));
+  min-height: 100vh;
+  font-family: 'Poppins', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  margin:0; padding-bottom:60px;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  background: #fff;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  z-index: 1000;
+}
+
+
+.brand-logo {
+  background: var(--brand-purple);
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  margin-right: 10px;
+}
+
+nav a {
+  text-decoration: none;
+  color: var(--brand-deep);
+  margin-right: 12px;
+  font-weight: 500;
+  transition: color 0.2s, text-decoration 0.2s;
+}
+nav a:hover { color: var(--brand-purple); text-decoration: underline; }
+nav a.active { color: var(--brand-purple); text-decoration: underline; }
+.dark-toggle { background:#e0f0ff; border:none; border-radius:8px; }
+
+/* Card styling */
+.card.custom{
+  max-width:900px;
+  margin:30px auto;
+  padding:30px;
+  border-radius:20px;
+  background:white;
+  box-shadow:0 4px 15px rgba(0,0,0,0.08);
+}
+.card.custom h5{
+  font-weight:600;
+  color: var(--brand-deep);
+  margin-bottom:15px;
+}
+.progress{
+  height:20px;
+  border-radius:10px;
+  overflow:hidden;
+  background:#e0e0e0;
+}
+.progress-fill{
+  height:100%;
+  width:0;
+  border-radius:10px;
+  background: #6a4c93;
+  transition: width 1.2s ease-out;
+}
+.muted{ color:#666; }
+footer{ text-align:center; margin-top:40px; color:#64748b; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="d-flex align-items-center" style="gap:10px;">
+    <div class="brand-logo">SF</div>
+    <h4 class="mb-0">StudyFlow</h4>
+  </div>
+  <nav>
+    <a href="index.html">Dashboard</a>
+    <a href="planner.html">Planner</a>
+    <a href="calendar.html">Calendar</a>
+    <a href="pomodoro.html">Timer</a>
+    <a href="progress.html" class="active">Progress</a>
+    <a href="streak.html">Streak</a>
+    <a href="about.html">About Us</a>
+    <a href="settings.html">Settings</a>
+    <button class="btn btn-sm dark-toggle">🌙</button>
+  </nav>
+</header>
+
+<div id="page-loader">
+  <div class="spinner"></div>
+</div>
+
+<div class="card custom">
+  <h5>Total Progress Overview</h5>
+  <p class="muted">Visualize your study time per subject.</p>
+
+  <div class="mt-3" id="progressBarsContainer">
+    <!-- Progress bars will be generated dynamically -->
+  </div>
+  <small class="muted">Bars animate once on page load to show your real progress.</small>
+</div>
+
+<footer>© 2025 StudyFlow</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"  ></script>
+
+<script src="dark-mode.js"></script>
+<script>
+// Retrieve tasks from planner (most recent first)
+const tasks = JSON.parse(localStorage.getItem('tasks') || '[]').reverse();
+
+// Calculate progress per subject
+const subjectProgress = {};
+tasks.forEach(task => {
+  const subCount = task.subtasks ? task.subtasks.length : 0;
+  const completed = (task.completed ? 1 : 0) + (task.subtasks ? task.subtasks.filter(st => st.completed).length : 0);
+  const total = 1 + subCount;
+  if(!subjectProgress[task.subject]) subjectProgress[task.subject] = { completed:0, total:0 };
+  subjectProgress[task.subject].completed += completed;
+  subjectProgress[task.subject].total += total;
+});
+
+// Function to determine gradient color based on percent
+function getBarColor(percent){
+  if(percent <= 25) return 'linear-gradient(to right, #FF3B30, #FF6B61)';
+  else if(percent <= 50) return 'linear-gradient(to right, #FF9500, #FFC66D)';
+  else if(percent <= 75) return 'linear-gradient(to right, #FFD60A, #FFF56D)';
+  else return 'linear-gradient(to right, #34C759, #7AF57D)';
+}
+
+// Generate progress bars
+const container = document.getElementById('progressBarsContainer');
+for(const subject in subjectProgress){
+  const data = subjectProgress[subject];
+  const percent = Math.round((data.completed / data.total)*100);
+  
+  const wrapper = document.createElement('div');
+  wrapper.className = 'mb-3';
+  
+  const label = document.createElement('div');
+  label.innerHTML = `<small>${subject} <span class="float-end muted">${percent}%</span></small>`;
+  
+  const bar = document.createElement('div');
+  bar.className = 'progress';
+  
+  const fill = document.createElement('div');
+  fill.className = 'progress-fill';
+  fill.style.width = '0';
+  fill.style.background = getBarColor(percent);
+  bar.appendChild(fill);
+  
+  wrapper.appendChild(label);
+  wrapper.appendChild(bar);
+  container.appendChild(wrapper);
+  
+  setTimeout(() => {
+    fill.style.width = percent + '%';
+  }, 100);
+}
+</script>
+
+</body>
+</html>

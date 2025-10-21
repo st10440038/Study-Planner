@@ -1,0 +1,176 @@
+/* style.css — StudyFlow theme (shared) */
+
+
+
+
+
+
+header {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  background: #fff;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  z-index: 1000;
+  border-radius: 0;
+}
+
+nav a {
+  text-decoration: none;
+  color: var(--brand-deep);
+  margin-right: 12px;
+  font-weight: 500;
+  transition: color 0.2s, text-decoration 0.2s;
+}
+
+nav a.active {
+  color: var(--brand-purple);
+  text-decoration: underline;
+}
+
+.brand-logo {
+  background: var(--brand-purple);
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  margin-right: 10px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Basic reset */
+* { box-sizing: border-box; }
+html,body { height:100%; margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+
+/* Soft pastel gradient background shared across pages */
+body {
+  background: linear-gradient(135deg, #ffe6f0 0%, #e6f0ff 45%, #f0e6ff 100%);
+  color: #0b1220;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  padding-bottom: 48px;
+}
+
+/* Dark mode variables (applied via .dark-mode on body) */
+body.dark-mode {
+  background: linear-gradient(135deg,#071025 0%, #081426 60%, #0d0620 100%);
+  color: #e6eefc;
+}
+
+/* Container */
+.main-container { max-width:1100px; margin:22px auto; padding:0 16px; }
+
+/* Card look */
+.card.custom {
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(16,22,34,0.08);
+  background: rgba(255,255,255,0.9);
+  padding: 18px;
+  margin-bottom:16px;
+}
+body.dark-mode .card.custom {
+  background: rgba(13,18,28,0.6);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.6);
+}
+
+/* Header */
+.brand-logo {
+  width:44px; height:44px; border-radius:10px;
+  display:inline-flex; align-items:center; justify-content:center;
+  background: linear-gradient(135deg,#c68cff,#7aa7ff); color:white; font-weight:700;
+  margin-right:10px;
+}
+
+/* Small muted text */
+.muted { color: #475569; font-size:0.95rem; }
+body.dark-mode .muted { color: #b9c6e6; }
+
+/* Buttons */
+.btn-primary.custom {
+  background: linear-gradient(90deg,#7aa7ff,#c68cff);
+  border: none;
+  box-shadow: 0 8px 18px rgba(122,167,255,0.14);
+}
+
+/* Task list */
+.task-item {
+  display:flex; justify-content:space-between; gap:12px; align-items:center;
+  padding:10px; border-radius:10px; background: rgba(250,250,255,0.7);
+}
+body.dark-mode .task-item { background: rgba(255,255,255,0.03); }
+
+/* Small helpers */
+.small-muted { color: #64748b; font-size:0.9rem; }
+kbd.hint { background: rgba(11,17,32,0.06); padding:3px 7px; border-radius:6px; font-family:monospace; font-size:0.9rem; }
+
+/* Message area */
+.message { padding:10px 12px; border-radius:10px; display:inline-block; margin-top:8px; }
+.message.success { background: rgba(46,204,113,0.08); color: #0b5; }
+.message.error { background: rgba(231,76,60,0.08); color: #d33; }
+
+/* Progress bar small corners */
+.progress { height: 14px; border-radius:8px; overflow:hidden; background: rgba(11,17,32,0.06); }
+
+/* Settings help panel */
+#helpPanel { display:none; }
+#helpPanel.open { display:block; }
+
+/* Focus outline for accessibility */
+a:focus, button:focus, input:focus, select:focus, textarea:focus { outline: 3px solid rgba(122,167,255,0.18); outline-offset: 2px; border-radius:8px; }
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .flex-lg-row { flex-direction: column !important; gap:12px; }
+}
+
+
+
+/* Page loader overlay */
+#page-loader {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(255, 255, 255, 0.7); /* faded background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* above content but below navbar if navbar z-index > 9999 */
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+/* Spinner */
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 6px solid #6a4c93; /* dark purple */
+  border-top: 6px solid #c68cff; /* lighter purple for spinning effect */
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* Spinner animation */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

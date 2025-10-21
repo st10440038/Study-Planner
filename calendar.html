@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyFlow | Calendar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="dark-mode.css">
+
+  <style>
+    /* Body & Font */
+    body {
+      background: linear-gradient(135deg, #ffe6f0 0%, #e6f0ff 45%);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Navbar/Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 25px;
+      background: #ffffffdd;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      border-radius: 0 0 15px 15px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header .brand-logo {
+      width: 45px;
+      height: 45px;
+      background-color: #b388eb;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 50%;
+      font-weight: bold;
+      margin-right: 12px;
+      font-size: 1.2rem;
+    }
+    header h4 {
+      margin: 0;
+      font-weight: 600;
+      color: #333;
+    }
+    header nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header nav a {
+      padding: 6px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #555;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    header nav a.active {
+      font-weight: 600;
+      background-color: #b388eb33;
+      color: #6a1b9a;
+    }
+    header nav a:hover {
+      background-color: #b388eb22;
+      color: #6a1b9a;
+    }
+    header nav button.dark-toggle {
+      margin-left: 10px;
+    }
+
+    /* Calendar container */
+    #calendar {
+      max-width: 950px;
+      margin: 60px auto;
+      padding: 25px;
+      background-color: #ffffffee;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      transition: all 0.3s;
+    }
+    #calendar:hover {
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    /* FullCalendar customization */
+    .fc {
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    .fc-toolbar-title {
+      font-weight: 600;
+      font-size: 1.7rem;
+      color: #6a1b9a;
+    }
+
+    /* Days of the week */
+    .fc-col-header-cell {
+      background-color: #f9e6ff;
+      color: #6a1b9a;
+      font-weight: 600;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-radius: 10px 10px 0 0;
+      padding: 8px 0;
+    }
+
+    /* Day numbers */
+    .fc-daygrid-day-number {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #4a148c;
+      margin-left: 6px;
+    }
+
+    /* Hover effect on days */
+    .fc-daygrid-day:hover {
+      background-color: #f3e6ff;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: background-color 0.2s;
+    }
+
+    /* Weekend styling */
+    .fc-day-sat .fc-daygrid-day-number,
+    .fc-day-sun .fc-daygrid-day-number {
+      color: #ad1457;
+    }
+
+    /* Events styling */
+    .fc-daygrid-event {
+      border-radius: 10px;
+      padding: 3px 6px;
+      font-size: 0.85rem;
+      color: white;
+    }
+    .fc-daygrid-event:hover {
+      filter: brightness(110%);
+      cursor: pointer;
+      transition: filter 0.2s;
+    }
+
+
+    /* Dark mode for planner page */
+body.dark-mode {
+  background: linear-gradient(135deg, #1a2a6c, #0f3057, #000);
+  color: #eee;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* Planner container */
+body.dark-mode .planner-container {
+  background: #000000bd;
+  color: #eee;
+  box-shadow: 0 4px 15px rgba(255,255,255,0.05);
+}
+
+/* Task & subtask items */
+body.dark-mode .task-item {
+  background: #1f1f2e;
+  border-left-color: #b388eb;
+  color: #eee;
+}
+
+body.dark-mode .task-item.completed {
+  background: #2a2a3c;
+  color: #999;
+}
+
+body.dark-mode .subtask-item {
+  background: #2a2a3c;
+  color: #eee;
+}
+
+body.dark-mode .subtask-item.completed {
+  background: #1c1c28;
+  color: #aaa;
+}
+
+/* Task header and meta */
+body.dark-mode .task-meta small {
+  color: #ccc;
+}
+
+/* Buttons */
+body.dark-mode .btn-primary {
+  background-color: #6a4c93;
+  color: #fff;
+}
+body.dark-mode .btn-primary:hover {
+  background-color: #b388eb;
+}
+body.dark-mode .btn-secondary {
+  background-color: #444;
+  color: #eee;
+}
+body.dark-mode .btn-secondary:hover {
+  background-color: #666;
+  color: #fff;
+}
+
+/* Inputs & form controls */
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+  background: #2a2a3c;
+  color: #eee;
+  border-color: #555;
+}
+
+/* "No tasks added yet" */
+body.dark-mode #taskList h5.text-muted {
+  color: #fff;
+}
+
+
+
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header>
+    <div class="d-flex align-items-center">
+      <div class="brand-logo">SF</div>
+      <h4 class="mb-0">StudyFlow</h4>
+    </div>
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="planner.html">Planner</a>
+      <a href="calendar.html" class="active">Calendar</a>
+      <a href="pomodoro.html">Timer</a>
+      <a href="progress.html">Progress</a>
+      <a href="streak.html">Streak</a>
+      <a href="about.html">About Us</a>
+      <a href="settings.html">Settings</a>
+      <button class="btn btn-sm dark-toggle" aria-pressed="false">🌙</button>
+    </nav>
+  </header>
+
+  <!-- Calendar -->
+  <div id="calendar"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
+  <script src="dark-mode.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const calendarEl = document.getElementById('calendar');
+
+      // Define pastel colors per subject
+      const subjectColors = {
+        "Math": "#6a1b9a",
+        "History": "#c2185b",
+        "Science": "#2e7d32",
+        "English": "#0288d1",
+        "Art": "#f57c00",
+        "Other": "#8e24aa"
+      };
+
+      // Load tasks from localStorage
+      function loadTasks() {
+        const savedTasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        return savedTasks.map(task => ({
+          title: task.subject,
+          start: task.deadline,
+          description: task.details,
+          backgroundColor: subjectColors[task.subject] || subjectColors["Other"],
+          borderColor: subjectColors[task.subject] || subjectColors["Other"]
+        }));
+      }
+
+      // Initialize calendar
+      const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        headerToolbar: {
+          left: 'prev,next today',
+          center: 'title',
+          right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        events: loadTasks(),
+        eventClick: function(info) {
+          alert(`Subject: ${info.event.title}\nDetails: ${info.event.extendedProps.description}`);
+        }
+      });
+
+      calendar.render();
+
+      // Update dynamically if localStorage changes
+      window.addEventListener('storage', function(e) {
+        if(e.key === 'tasks') {
+          calendar.removeAllEvents();
+          calendar.addEventSource(loadTasks());
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

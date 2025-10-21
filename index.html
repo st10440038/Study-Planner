@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StudyFlow — Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="dark-mode.css">
+
+  <style>
+    :root{
+      --brand-purple: #b388eb;
+      --brand-deep: #6a4c93;
+      --soft-bg-start: #f9e7fe;
+      --soft-bg-end: #e0f0ff;
+      --card-bg: #fff;
+      --text-muted: #666;
+    }
+    body{
+      font-family: 'Poppins', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--soft-bg-start), var(--soft-bg-end));
+      padding-bottom: 60px;
+    }
+
+    h5 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--brand-deep);
+      text-align: center;
+    }
+    
+    header{
+      position: sticky;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      background: var(--card-bg);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border-radius: 0;
+    }
+    header.dark-mode{ background: #2b2b2b; }
+
+    .brand-logo{
+      background: var(--brand-purple);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items:center;
+      justify-content:center;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+    nav a{
+      text-decoration: none;
+      color: var(--brand-deep);
+      margin-right: 10px;
+      font-weight: 500;
+    }
+    nav a.active{
+      text-decoration: underline;
+      color: var(--brand-purple);
+    }
+
+    .card{
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      background: var(--card-bg);
+    }
+
+    .tip-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.6rem;
+      color: var(--brand-deep);
+      margin-bottom: 20px;
+    }
+
+    #studyTip { font-size: 1.05rem; line-height: 1.6; color: var(--text-muted); }
+
+    canvas{ max-width: 100%; }
+
+    /* Loader */
+    #page-loader { 
+      position: fixed; inset: 0; 
+      background: white; display:flex; justify-content:center; align-items:center; z-index:2000;
+    }
+    .spinner {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid var(--brand-purple);
+      border-radius: 50%;
+      width: 50px; height: 50px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 100%{ transform: rotate(360deg);} }
+  </style>
+</head>
+
+
+<body>
+  <!-- Loader -->
+  <div id="page-loader"><div class="spinner"></div></div>
+
+  <header>
+    <div class="d-flex align-items-center">
+      <div class="brand-logo">SF</div>
+      <h4 class="mb-0">StudyFlow</h4>
+    </div>
+    <nav>
+      <a href="index.html" class="active">Dashboard</a>
+      <a href="planner.html">Planner</a>
+      <a href="calendar.html">Calendar</a>
+      <a href="pomodoro.html">Timer</a>
+      <a href="progress.html">Progress</a>
+      <a href="streak.html">Streak</a>
+      <a href="about.html">About Us</a>
+      <a href="settings.html">Settings</a>
+      <button class="btn btn-sm dark-toggle" aria-pressed="false">🌙</button>
+    </nav>
+  </header>
+
+  <main class="container mt-4">
+    <!-- Today at a glance -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card custom w-100 text-center">
+          <h5>Today at a glance</h5>
+          <div class="d-flex flex-wrap justify-content-center align-items-center gap-5 mt-3">
+            <div>
+              <div class="small-muted">Tasks today</div>
+              <div class="h4" id="tasksToday">0</div>
+            </div>
+            <div>
+              <div class="small-muted">Current streak</div>
+              <div class="h4" id="currentStreak">🔥 0</div>
+            </div>
+            <div>
+              <div class="small-muted">Study this week</div>
+              <div class="h4" id="weeklyStudy">0h 0m</div>
+            </div>
+            <div>
+              <div class="small-muted">Next task</div>
+              <div class="h4 upcoming" id="nextTask">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekly Progress + Study Tip -->
+    <div class="row g-4">
+      <!-- Weekly Progress -->
+      <div class="col-lg-6 col-md-12">
+        <div class="card h-100" id="weeklyProgressCard">
+          <h5>Weekly Progress</h5>
+          <canvas id="weeklyChart" height="250"></canvas>
+          <div id="weeklyLegend" class="text-center mt-2">
+            <span style="color:#ff4d4d;">🔴 Poor</span> |
+            <span style="color:#ff944d;">🟠 Fair</span> |
+            <span style="color:#ffcc4d;">🟡 Good</span> |
+            <span style="color:#80ff4d;">🟢 Excellent</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Study Tip -->
+      <div class="col-lg-6 col-md-12">
+        <div class="card h-100 text-center" id="studyTipCard">
+          <h5 class="tip-title">Study Tip of the Day</h5>
+          <p id="studyTip" class="mt-3"></p>
+          <p id="graphMsg" class="mt-3 fw-bold"></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="text-center muted mt-4">© 2025 StudyFlow</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"  src="dark-mode.js"></script>
+  <script>
+    // Loader fade
+    document.addEventListener('DOMContentLoaded', () => {
+      const loader = document.getElementById('page-loader');
+      setTimeout(() => { loader.style.opacity='0'; setTimeout(()=>loader.style.display='none',500); },1200);
+      if(localStorage.getItem('darkMode')==='true'){ document.body.classList.add('dark-mode'); }
+    });
+
+    // Dark mode toggle
+    const darkToggle = document.querySelector('.dark-toggle');
+    darkToggle.addEventListener('click', ()=>{
+      document.body.classList.toggle('dark-mode');
+      localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+    });
+
+    // -------------------------
+    // Study Tips
+    const tips = [
+      { title: "Use the Pomodoro Technique!", text: "Break your study sessions into focused 25-minute blocks with 5-minute breaks." },
+      { title: "Summarize Notes After Each Lesson!", text: "Writing a short summary helps lock new information into long-term memory." },
+      { title: "Teach What You Learn!", text: "Explaining a concept to someone else forces your brain to organize thoughts clearly." },
+      { title: "Change Study Environments!", text: "Switching your study space once in a while improves focus and memory retention." },
+      { title: "Set Micro-Goals!", text: "Break big tasks into small, achievable milestones. Each completed goal gives a sense of progress." }
+    ];
+
+    // Graph feedback messages with longer texts and colored emojis
+    const colorMessages = {
+      '#ff4d4d': [
+        "🔴 Red! Time to push harder! Try dedicating a bit more focus today to boost your progress.",
+        "🔴 Red alert! Your study hours are low today. Remember, consistency builds habits."
+      ],
+      '#ff944d': [
+        "🟠 Orange! Good progress, keep going! A little more effort will take you to the next level.",
+        "🟠 Orange zone! You're doing okay, but pushing a bit further today will really help."
+      ],
+      '#ffcc4d': [
+        "🟡 Yellow! Keep pushing! You're doing well, and just a small extra effort can make a big difference.",
+        "🟡 Yellow alert! Nice work so far, but don't stop now — every extra minute counts!"
+      ],
+      '#80ff4d': [
+        "🟢 Green! Excellent work! Your dedication is showing, keep maintaining this momentum.",
+        "🟢 Green zone! Outstanding performance! Continue with the same focus and consistency."
+      ]
+    };
+
+    function randomChoice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+    const studyTipEl = document.getElementById("studyTip");
+    const graphMsgEl = document.getElementById("graphMsg");
+
+    // Weekly data + bar colors (high green bar included)
+    const weeklyData = [1.5,2,2.5,3,2,1,4]; 
+    const maxHours = 4;
+
+    function getBarColors(data){
+      return data.map(h=>{
+        const percent=(h/maxHours)*100;
+        if(percent<=25) return '#ff4d4d';
+        if(percent<=50) return '#ff944d';
+        if(percent<=75) return '#ffcc4d';
+        return '#80ff4d';
+      });
+    }
+
+    let barColors = getBarColors(weeklyData);
+
+    // Chart
+    const ctx = document.getElementById('weeklyChart').getContext('2d');
+    const weeklyChart = new Chart(ctx,{
+      type:'bar',
+      data:{ labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets:[{label:'Hours in App', data:weeklyData, backgroundColor:barColors, borderRadius:8}]},
+      options:{ responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,max:maxHours}}}
+    });
+
+    // -------------------------
+    // Immediately show a study tip
+    studyTipEl.innerHTML = `🧠 <strong>${randomChoice(tips).title}</strong><br>${randomChoice(tips).text}`;
+
+    // Rotate study tips every 10 sec
+    setInterval(()=>{
+      const tip = randomChoice(tips);
+      studyTipEl.innerHTML = `🧠 <strong>${tip.title}</strong><br>${tip.text}`;
+    },10000);
+
+    // -------------------------
+    // Immediately show a graph message
+    const colorKeys = Object.keys(colorMessages);
+    let colorIndex = 0;
+    graphMsgEl.textContent = randomChoice(colorMessages[colorKeys[colorIndex]]);
+
+    // Rotate graph messages every 10 sec
+    setInterval(()=>{
+      const currentColor = colorKeys[colorIndex];
+      graphMsgEl.textContent = randomChoice(colorMessages[currentColor]);
+      colorIndex = (colorIndex+1) % colorKeys.length;
+    },10000);
+
+  </script>
+</body>
+</html>
